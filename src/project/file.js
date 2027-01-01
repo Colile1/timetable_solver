@@ -26,7 +26,7 @@ const SHAPE = {
   lessons: (v) => listOf(isLesson)(v) && v.length <= LIMITS.lessons,
   off: mapOf(listOf(isCount)),
   rooms: mapOf((n) => isCount(n) && n <= LIMITS.rooms),
-  weights: (v) => isPlain(v) && ['gap', 'sameDay', 'late'].every((k) => Number.isFinite(v[k]) && v[k] >= 0),
+  weights: (v) => isPlain(v) && ['gap', 'sameDay', 'late', 'run'].every((k) => Number.isFinite(v[k]) && v[k] >= 0),
   pins: listOf(isPin),
   timetable: (v) => v === null || listOf((e) => isPin(e) && listOf(isRoom)(e.rooms))(v),
   madeAt: (v) => v === null || isText(v),

@@ -10,7 +10,7 @@ export const VERSION = 1;
 /** Purpose: an empty project: five days of eight periods. */
 export const emptyProject = () => ({
   version: VERSION, name: '', dayPeriods: [8, 8, 8, 8, 8], breaks: [], early: [], lessons: [], off: {}, rooms: {},
-  weights: { gap: 1, sameDay: 3, late: 0.5 }, pins: [], timetable: null, madeAt: null,
+  weights: { gap: 1, sameDay: 3, late: 0.5, run: 2 }, pins: [], timetable: null, madeAt: null,
 });
 
 const unique = (list) => [...new Set(list)].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));

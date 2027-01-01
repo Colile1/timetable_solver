@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { countMoved } from '../src/edit/moves.js';
 import { problems } from '../src/model/checker.js';
+import { quality, scoreOf } from '../src/report/quality.js';
 import { emptyProject, toSchool, withIds } from '../src/project/project.js';
 import { sampleProject, sampleSchool } from '../src/project/sample-school.js';
 import { makeTimetable } from '../src/timetable.js';
@@ -21,7 +22,8 @@ test('the same seed gives the same timetable', () => {
 
 test('the sample on the site has shared lessons, a short Friday and breaks, and is solved', () => {
   const school = sample();
-  const { timetable } = makeTimetable(school);
+  const { timetable, cost } = makeTimetable(school);
+  assert.equal(scoreOf(quality(school, timetable), emptyProject().weights), cost, 'the page and the solver give the same score');
   assert.deepEqual(problems(school, timetable), []);
   assert.ok(school.lessons.some((l) => Array.isArray(l.teacher)));
   assert.ok(timetable.every((e) => e.start < 4 * 8 + 6));

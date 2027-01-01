@@ -5,7 +5,10 @@
  */
 import { dayLength } from '../model/week.js';
 
-export const WEIGHTS = { gap: 1, sameDay: 3, late: 0.5 };
+export const WEIGHTS = { gap: 1, sameDay: 3, late: 0.5, run: 2 };
+
+/** Lessons a teacher can give in a row before each further one counts as tiring. */
+export const LONGEST_RUN = 5;
 
 /** Purpose: free periods between a teacher's lessons on one day. */
 function gapsInDay(row, from, periods) {
@@ -14,12 +17,19 @@ function gapsInDay(row, from, periods) {
   return busy ? last - first + 1 - busy : 0;
 }
 
-/** Purpose: cost of one teacher's week. */
+/** Purpose: lessons beyond the longest comfortable run on one day. */
+function tiringInDay(row, from, periods) {
+  let [run, tiring] = [0, 0];
+  for (let p = 0; p < periods; p++) { run = row[from + p] ? run + 1 : 0; if (run > LONGEST_RUN) tiring++; }
+  return tiring;
+}
+
+/** Purpose: cost of one teacher's week: gaps, and too many lessons in a row. */
 export function teacherCost(board, teacher, weights = WEIGHTS) {
   const { days, periods } = board.school;
   const row = board.teachers.get(teacher);
   let cost = 0;
-  for (let d = 0; d < days; d++) cost += gapsInDay(row, d * periods, periods) * weights.gap;
+  for (let d = 0; d < days; d++) cost += gapsInDay(row, d * periods, periods) * weights.gap + tiringInDay(row, d * periods, periods) * (weights.run ?? 0);
   return cost;
 }
 

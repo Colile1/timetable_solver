@@ -46,8 +46,9 @@ test('a week shows lessons, absences and closed periods', () => {
 });
 
 test('gaps, runs, repeated subjects and late subjects are counted', () => {
-  assert.deepEqual(dayShape([false, true, false, false, true, true]), { gaps: 2, longest: 2 });
-  assert.deepEqual(dayShape([false, false]), { gaps: 0, longest: 0 });
+  assert.deepEqual(dayShape([false, true, false, false, true, true]), { gaps: 2, longest: 2, tiring: 0 });
+  assert.deepEqual(dayShape([false, false]), { gaps: 0, longest: 0, tiring: 0 });
+  assert.deepEqual(dayShape(Array(8).fill(true)), { gaps: 0, longest: 8, tiring: 3 });
   const school = tiny({ rooms: { laboratory: 2 }, early: ['Science'] });
   const result = quality(school, [{ lesson: 'B-Sci', start: 0, length: 1, rooms: lab() }, { lesson: 'B-Sci', start: 2, length: 1, rooms: lab() }]);
   assert.deepEqual([result.gaps, result.repeats, result.late], [1, 1, 1]);
