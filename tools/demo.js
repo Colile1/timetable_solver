@@ -5,7 +5,7 @@
  */
 import { problems } from '../src/model/checker.js';
 import { makeTimetable } from '../src/timetable.js';
-import { sampleSchool } from './sample-school.js';
+import { sampleSchool } from '../src/project/sample-school.js';
 
 /** Purpose: solve the sample school and print the result. */
 function main() {

@@ -4,40 +4,52 @@
  *          A slot is one period of the week: day * periods + period, counting from 0.
  * Author: Colile
  */
+import { asList, mistakes } from './validate.js';
+import { fitsWeek, openSlots } from './week.js';
 
-export class SchoolError extends Error {}
+export class SchoolError extends Error {
+  /** Input: every mistake that was found. */
+  constructor(list) {
+    super(list.join(' '));
+    this.mistakes = list;
+  }
+}
 
 /**
  * Purpose: check and prepare a school description.
- * Input: { days, periods, teachers: [{ id, off? }], classes: [id], rooms: { kind: count },
- *          lessons: [{ id, class, teacher, subject, count, doubles?, room? }] }.
+ * Input: { days, periods, dayPeriods?, breaks?, teachers: [{ id, off? }], classes: [id], rooms: { kind: count },
+ *          lessons: [{ id, class, teacher, subject, count, doubles?, room? }], pins?: [{ lesson, start, length }], early? }.
+ *        "periods" is the longest day and "dayPeriods" the length of each day. "breaks" lists periods followed by a break.
  *        "off" lists slots a teacher cannot teach; "doubles" is how many of the periods come in pairs of two.
- * Output: the same description with blocks: [{ id, lesson, class, teacher, subject, length, room }].
+ *        class, teacher and room may each be a list, for lessons that share a period.
+ * Output: the same description with blocks: [{ id, lesson, classes, teachers, subject, length, rooms: [[kind, count]], fixed }].
  */
 export function prepare(school) {
-  const teachers = new Map(school.teachers.map((t) => [t.id, t]));
-  const classes = new Set(school.classes);
+  const found = mistakes(school);
+  if (found.length) throw new SchoolError(found);
+  const pins = (school.pins ?? []).map((pin) => ({ ...pin }));
+  const takePin = (lesson, length) => {
+    const at = pins.findIndex((p) => p.lesson === lesson && p.length === length);
+    return at < 0 ? null : pins.splice(at, 1)[0].start;
+  };
   const blocks = school.lessons.flatMap((lesson) => {
-    const { id, count, doubles = 0, room = null } = lesson;
-    if (!teachers.has(lesson.teacher)) throw new SchoolError(`Lesson ${id} names a teacher who is not listed: ${lesson.teacher}.`);
-    if (!classes.has(lesson.class)) throw new SchoolError(`Lesson ${id} names a class that is not listed: ${lesson.class}.`);
-    if (room && !school.rooms?.[room]) throw new SchoolError(`Lesson ${id} needs a ${room}, but the school has none.`);
-    if (!Number.isInteger(count) || count < 1) throw new SchoolError(`Lesson ${id} needs a whole number of periods, 1 or more.`);
-    if (doubles * 2 > count) throw new SchoolError(`Lesson ${id} has ${count} periods, which is too few for ${doubles} double(s).`);
+    const { id, subject, count, doubles = 0 } = lesson;
+    const [classes, teachers, needs] = [asList(lesson.class), asList(lesson.teacher), asList(lesson.room)];
+    const rooms = [...new Set(needs)].map((kind) => [kind, needs.filter((k) => k === kind).length]);
     const lengths = [...Array(doubles).fill(2), ...Array(count - doubles * 2).fill(1)];
-    return lengths.map((length, i) => ({ id: `${id}#${i + 1}`, lesson: id, class: lesson.class, teacher: lesson.teacher, subject: lesson.subject, length, room }));
+    return lengths.map((length, i) => ({ id: `${id}#${i + 1}`, lesson: id, classes, teachers, subject, length, rooms, fixed: takePin(id, length) }));
   });
-  return { rooms: {}, ...school, slots: school.days * school.periods, blocks };
+  return { rooms: {}, ...school, slots: school.days * school.periods, open: openSlots(school), blocks };
 }
 
 /** Purpose: slots where a block may start, before looking at other blocks. Output: number array. */
 export function possibleStarts(school, block) {
-  const off = new Set(school.teachers.find((t) => t.id === block.teacher).off ?? []);
+  const off = new Set(school.teachers.filter((t) => block.teachers.includes(t.id)).flatMap((t) => t.off ?? []));
   const starts = [];
   for (let slot = 0; slot < school.slots; slot++) {
-    const fitsDay = (slot % school.periods) + block.length <= school.periods;
+    if (block.fixed !== null && slot !== block.fixed) continue;
     const free = Array.from({ length: block.length }, (_, k) => slot + k).every((s) => !off.has(s));
-    if (fitsDay && free) starts.push(slot);
+    if (free && fitsWeek(school, slot, block.length)) starts.push(slot);
   }
   return starts;
 }

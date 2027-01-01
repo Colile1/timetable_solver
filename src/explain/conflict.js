@@ -5,42 +5,46 @@
  * Author: Colile
  */
 import { prepare } from '../model/school.js';
-import { slotName } from '../model/checker.js';
 import { prove } from './exact.js';
+import { onlyLessons, rulesOf } from './rules.js';
 
-/** Purpose: list the rules that can be dropped. Output: [{ text, drop(school) }]. */
-function rulesOf(school) {
-  const lessons = school.lessons.map((l) => ({
-    text: `${l.subject} for class ${l.class} with teacher ${l.teacher}: ${l.count} period(s)${l.doubles ? `, ${l.doubles} as double(s)` : ''}${l.room ? `, in a ${l.room}` : ''}`,
-    drop: (s) => ({ ...s, lessons: s.lessons.filter((x) => x.id !== l.id) }),
-  }));
-  const away = school.teachers.filter((t) => t.off?.length).map((t) => ({
-    text: `Teacher ${t.id} is not available: ${describe(school, t.off)}`,
-    drop: (s) => ({ ...s, teachers: s.teachers.map((x) => (x.id === t.id ? { ...x, off: [] } : x)) }),
-  }));
-  const rooms = Object.entries(school.rooms ?? {}).map(([kind, count]) => ({
-    text: `The school has ${count} of this room: ${kind}`,
-    drop: (s) => ({ ...s, rooms: { ...s.rooms, [kind]: s.lessons.length + 1 } }),
-  }));
-  return [...lessons, ...away, ...rooms];
+const SIZES = [2, 4, 8, 16, 32];
+
+/**
+ * Purpose: find a part of the school that is already impossible. If a few lessons cannot be placed, all of them cannot either.
+ * Inputs: school, lesson ids with the most troublesome first, test(school). Output: the smaller school, or null.
+ */
+function impossiblePart(school, suspects, test) {
+  for (const size of SIZES.filter((n) => n < school.lessons.length && n < 2 * suspects.length)) {
+    const chosen = new Set(suspects.slice(0, size));
+    const part = onlyLessons(school, (l) => chosen.has(l.id));
+    if (test(part) === 'impossible') return part;
+  }
+  return null;
 }
-
-const describe = (school, off) => (off.length <= 4 ? off.map((s) => slotName(school, s)).join(', ') : `${off.length} periods of the week`);
 
 /**
  * Purpose: explain why a school cannot be timetabled.
- * Inputs: school as given, limit on steps per test. Output: { result, rules } where result is 'possible', 'impossible' or 'unknown'
- *         and rules is a set that conflicts and stops conflicting if any one is dropped (as far as the limit allowed checking).
+ * Inputs: school as given; options { limit on steps per test, suspects: lesson ids in order of trouble, seconds allowed, now() in milliseconds }.
+ * Output: { result, rules } where result is 'possible', 'impossible' or 'unknown', and rules is a set that conflicts
+ *         and stops conflicting if any one is dropped (as far as the limits allowed checking).
  */
-export function explain(school, limit = 4000) {
-  const test = (s) => prove(prepare(s), limit);
-  const result = test(school);
-  if (result !== 'impossible') return { result, rules: [] };
-  let current = school;
-  let kept = [];
-  for (const rule of rulesOf(school)) {
-    const without = rule.drop(current);
-    if (test(without) === 'impossible') current = without; else kept = [...kept, rule.text];
+export function explain(school, { limit = 4000, suspects = [], seconds = 15, now = () => performance.now() } = {}) {
+  const end = now() + seconds * 1000;
+  const test = (s) => prove(prepareAny(s), limit, () => now() > end);
+  let current = impossiblePart(school, suspects, test);
+  if (!current) {
+    const result = test(school);
+    if (result !== 'impossible') return { result, rules: [] };
+    current = school;
   }
-  return { result, rules: kept };
+  const kept = [];
+  for (const rule of rulesOf(current)) {
+    const without = rule.drop(current);
+    if (test(without) === 'impossible') current = without; else kept.push(rule.text);
+  }
+  return { result: 'impossible', rules: kept };
 }
+
+/** Purpose: prepare a school that may have no lessons left. */
+const prepareAny = (school) => (school.lessons.length ? prepare(school) : { ...school, slots: 0, open: 0, blocks: [] });

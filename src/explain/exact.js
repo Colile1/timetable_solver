@@ -6,15 +6,15 @@
  */
 import { Board } from '../solver/board.js';
 
-/** Purpose: search completely. Inputs: prepared school, limit on steps. Output: 'possible', 'impossible' or 'unknown'. */
-export function prove(school, limit = 20000) {
+/** Purpose: search completely. Inputs: prepared school, limit on steps, outOfTime() to stop early. Output: 'possible', 'impossible' or 'unknown'. */
+export function prove(school, limit = 20000, outOfTime = () => false) {
   const board = new Board(school);
   let steps = 0;
   const groups = groupBlocks(school);
 
   const search = (left) => {
     if (!left.length) return 'possible';
-    if (++steps > limit) return 'unknown';
+    if (++steps > limit || outOfTime()) { steps = limit + 1; return 'unknown'; }
     const options = new Map(left.map((b) => [b.id, board.domains.get(b.id).filter((s) => board.isFree(b, s))]));
     if (!roomForAll(groups, board, options)) return 'impossible';
     const block = left.reduce((a, b) => (options.get(b.id).length < options.get(a.id).length ? b : a));
@@ -31,23 +31,26 @@ export function prove(school, limit = 20000) {
   return search(school.blocks);
 }
 
-/** Purpose: blocks that compete for the same teacher, class or kind of room. Output: [{ blocks, places }]. */
+/** Purpose: blocks that compete for the same teacher, class or kind of room. Output: [{ blocks, places, uses(block) }]. */
 function groupBlocks(school) {
-  const by = (key) => [...Map.groupBy(school.blocks, (b) => b[key])].filter(([k]) => k !== null);
-  return [...by('teacher').map(([, blocks]) => ({ blocks, places: 1 })), ...by('class').map(([, blocks]) => ({ blocks, places: 1 })),
-    ...by('room').map(([kind, blocks]) => ({ blocks, places: school.rooms[kind] }))];
+  const people = [...school.teachers.map((t) => school.blocks.filter((b) => b.teachers.includes(t.id))), ...school.classes.map((c) => school.blocks.filter((b) => b.classes.includes(c)))];
+  const rooms = Object.entries(school.rooms).map(([kind, places]) => {
+    const uses = (b) => b.rooms.find(([k]) => k === kind)?.[1] ?? 0;
+    return { blocks: school.blocks.filter(uses), places, uses };
+  });
+  return [...people.map((blocks) => ({ blocks, places: 1, uses: () => 1 })), ...rooms].filter((g) => g.blocks.length);
 }
 
 /** Purpose: could every waiting block still fit, counting the slots its group can reach? Output: boolean. */
 function roomForAll(groups, board, options) {
-  for (const { blocks, places } of groups) {
+  for (const { blocks, places, uses } of groups) {
     const reach = new Set();
     let need = 0;
     for (const b of blocks) {
       if (board.starts.has(b.id)) continue;
       const starts = options.get(b.id);
       if (!starts.length) return false;
-      need += b.length;
+      need += b.length * uses(b);
       for (const s of starts) for (let k = 0; k < b.length; k++) reach.add(s + k);
     }
     if (need > reach.size * places) return false;

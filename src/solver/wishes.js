@@ -3,6 +3,8 @@
  * Purpose: Score how pleasant a timetable is. Lower is better; 0 means every wish is met.
  * Author: Colile
  */
+import { dayLength } from '../model/week.js';
+
 export const WEIGHTS = { gap: 1, sameDay: 3, late: 0.5 };
 
 /** Purpose: free periods between a teacher's lessons on one day. */
@@ -34,7 +36,7 @@ export function classCost(board, name, weights = WEIGHTS) {
       const { subject } = board.byId.get(id);
       if (!seen.has(subject)) seen.set(subject, new Set());
       seen.get(subject).add(id);
-      if (p === periods - 1 && early.includes(subject)) cost += weights.late;
+      if (p === dayLength(board.school, d) - 1 && early.includes(subject)) cost += weights.late;
     }
     for (const ids of seen.values()) cost += (ids.size - 1) * weights.sameDay;
   }

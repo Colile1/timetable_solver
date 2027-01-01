@@ -8,17 +8,18 @@ import { Board } from './board.js';
 
 /**
  * Purpose: build a timetable.
- * Inputs: prepared school, random source, limit on steps. Output: Board, or null when none was found in time.
+ * Inputs: prepared school, random source, options { limit on steps, from: an earlier timetable to stay close to }.
+ * Output: { board, weight }. board is null when none was found in time; weight says how much trouble each block caused.
  */
-export function build(school, random, limit = 60000) {
+export function build(school, random, { limit = 60000, from = [] } = {}) {
   const board = new Board(school);
   const weight = new Map(school.blocks.map((b) => [b.id, 1]));
-  const waiting = new Set(school.blocks.map((b) => b.id));
+  const waiting = new Set(placeEarlier(board, from).map((b) => b.id));
   const recent = new Map();
-  if ([...board.domains.values()].some((starts) => !starts.length)) return null;
+  if ([...board.domains.values()].some((starts) => !starts.length)) return { board: null, weight };
 
   for (let step = 0; waiting.size; step++) {
-    if (step >= limit) return null;
+    if (step >= limit) return { board: null, weight };
     const block = hardest(board, waiting, weight, random);
     const { start, ids } = cheapest(board, block, weight, recent, step, random);
     for (const id of ids) {
@@ -30,7 +31,23 @@ export function build(school, random, limit = 60000) {
     recent.set(`${block.id}@${start}`, step);
     waiting.delete(block.id);
   }
-  return board;
+  return { board, weight };
+}
+
+/** Purpose: put blocks back where an earlier timetable had them, where that still works. Output: blocks without a place. */
+function placeEarlier(board, from) {
+  const earlier = [...from];
+  const take = (block) => {
+    const at = earlier.findIndex((e) => e.lesson === block.lesson && e.length === block.length && (block.fixed === null || e.start === block.fixed));
+    return at < 0 ? null : earlier.splice(at, 1)[0].start;
+  };
+  const pinnedFirst = [...board.school.blocks].sort((a, b) => (a.fixed === null) - (b.fixed === null));
+  return pinnedFirst.filter((block) => {
+    const start = take(block);
+    if (start === null || !board.domains.get(block.id).includes(start) || !board.isFree(block, start)) return true;
+    board.place(block, start);
+    return false;
+  });
 }
 
 /** Purpose: the waiting block with the fewest free places for its importance. Looks at a sample when many wait. */

@@ -15,15 +15,15 @@ export class Board {
     const row = () => Array(school.slots).fill(null);
     this.classes = new Map(school.classes.map((c) => [c, row()]));
     this.teachers = new Map(school.teachers.map((t) => [t.id, row()]));
-    this.rooms = new Map(Object.keys(school.rooms).map((kind) => [kind, Array.from({ length: school.slots }, () => new Set())]));
+    this.rooms = new Map(Object.keys(school.rooms).map((kind) => [kind, Array.from({ length: school.slots }, () => new Map())]));
+    this.rows = new Map(school.blocks.map((b) => [b.id, [...b.classes.map((c) => this.classes.get(c)), ...b.teachers.map((t) => this.teachers.get(t))]]));
   }
 
   place(block, start) {
     this.starts.set(block.id, start);
     for (let s = start; s < start + block.length; s++) {
-      this.classes.get(block.class)[s] = block.id;
-      this.teachers.get(block.teacher)[s] = block.id;
-      if (block.room) this.rooms.get(block.room)[s].add(block.id);
+      for (const row of this.rows.get(block.id)) row[s] = block.id;
+      for (const [kind, count] of block.rooms) this.rooms.get(kind)[s].set(block.id, count);
     }
   }
 
@@ -31,9 +31,8 @@ export class Board {
     const start = this.starts.get(block.id);
     this.starts.delete(block.id);
     for (let s = start; s < start + block.length; s++) {
-      this.classes.get(block.class)[s] = null;
-      this.teachers.get(block.teacher)[s] = null;
-      if (block.room) this.rooms.get(block.room)[s].delete(block.id);
+      for (const row of this.rows.get(block.id)) row[s] = null;
+      for (const [kind] of block.rooms) this.rooms.get(kind)[s].delete(block.id);
     }
   }
 
@@ -41,14 +40,21 @@ export class Board {
   inTheWay(block, start) {
     const ids = new Set();
     for (let s = start; s < start + block.length; s++) {
-      for (const row of [this.classes.get(block.class), this.teachers.get(block.teacher)]) if (row[s] && row[s] !== block.id) ids.add(row[s]);
-      if (!block.room) continue;
-      const using = [...this.rooms.get(block.room)[s]].filter((id) => id !== block.id);
-      const spare = this.school.rooms[block.room] - using.filter((id) => !ids.has(id)).length;
-      if (spare < 1) ids.add(using.find((id) => !ids.has(id)));
+      for (const row of this.rows.get(block.id)) if (row[s] && row[s] !== block.id) ids.add(row[s]);
+      for (const [kind, count] of block.rooms) {
+        let spare = this.school.rooms[kind] - count;
+        const using = [];
+        for (const [id, n] of this.rooms.get(kind)[s]) if (id !== block.id && !ids.has(id)) { spare -= n; using.push([id, n]); }
+        for (const [id, n] of using) { if (spare >= 0) break; ids.add(id); spare += n; }
+      }
     }
     return ids;
   }
 
   isFree(block, start) { return this.inTheWay(block, start).size === 0; }
+
+  /** Purpose: the placed blocks in the form that giveRooms takes. */
+  placed() {
+    return this.school.blocks.map((b) => ({ lesson: b.lesson, start: this.starts.get(b.id), length: b.length, needs: b.rooms }));
+  }
 }
