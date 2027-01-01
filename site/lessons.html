@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- lessons.html - Import, add, change and remove lessons. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Make a school timetable without clashes, or see which rules cannot all be kept. Free, in your browser.">
+  <title>Lessons - Timetable solver</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/common.js" defer></script>
+  <script type="module" src="js/lessons.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <header class="app-bar"><span class="app-name">Timetable solver</span><span class="breadcrumb">Beta. Your data stays in this browser.</span></header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Start</a></li>
+        <li><a href="lessons.html" class="active" aria-current="page">Lessons</a></li>
+        <li><a href="school.html">Week and people</a></li>
+        <li><a href="timetable.html">Timetable</a></li>
+        <li><a href="help.html">Help and feedback</a></li>
+      </ul>
+    </nav>
+    <main class="content" id="content" tabindex="-1">
+      <section class="card">
+        <h1 class="card-title">Bring in lessons</h1>
+        <p class="card-body">Copy the rows from Excel, with the heading row, and paste them here. Or open a CSV file.</p>
+        <label class="hint" for="paste">Columns: Class, Subject, Teacher, Periods, Doubles, Room. The last two may be left out.</label>
+        <textarea id="paste" rows="6" spellcheck="false" placeholder="Class, Subject, Teacher, Periods, Doubles, Room"></textarea>
+        <div id="banner" role="status"></div>
+        <div class="actions">
+          <button class="btn-primary" id="import" type="button">Use these lessons</button>
+          <button class="btn-secondary" id="open" type="button">Open a CSV file</button>
+          <input type="file" id="file" accept=".csv,.txt,.tsv,text/csv" hidden>
+          <button class="btn-link" id="example" type="button">Fill in an example</button>
+        </div>
+        <details class="explainer"><summary>Several teachers or classes in one lesson</summary><div class="explainer-body">
+          <p>Join names with a plus sign. "10A + 10B" taught by "Zulu + Meyer" means that both classes and both teachers are busy together. Use this for subject lines in Grades 10 to 12, where learners of several classes split up between teachers.</p>
+          <p>Doubles is how many double periods the lesson has. Five periods with one double means one double and three single periods. Room is a kind of room that there are few of, such as a laboratory. Leave it empty for an ordinary classroom.</p>
+        </div></details>
+      </section>
+      <section class="card">
+        <h2 class="card-title" id="form-title">Add a lesson</h2>
+        <form id="form" class="shared-settings">
+          <div class="field-group"><label for="f-class">Class</label><input id="f-class" required></div>
+          <div class="field-group"><label for="f-subject">Subject</label><input id="f-subject" class="long" list="subjects" required></div>
+          <div class="field-group"><label for="f-teacher">Teacher</label><input id="f-teacher" class="long" list="teachers" required></div>
+          <div class="field-group"><label for="f-count">Periods</label><input id="f-count" type="number" min="1" max="112" value="1" required></div>
+          <div class="field-group"><label for="f-doubles">Doubles</label><input id="f-doubles" type="number" min="0" max="56" value="0" required></div>
+          <div class="field-group"><label for="f-room">Special room</label><input id="f-room" class="long" list="rooms"></div>
+          <button class="btn-primary" id="f-save" type="submit">Add lesson</button>
+          <button class="btn-secondary" id="f-cancel" type="button" hidden>Cancel</button>
+        </form>
+        <datalist id="subjects"></datalist><datalist id="teachers"></datalist><datalist id="rooms"></datalist>
+        <div id="form-banner" role="status"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">Lessons</h2><button class="btn-link" id="download" type="button">Download as CSV</button></div>
+        <div class="field-row"><label for="filter">Show only rows with</label><input type="text" id="filter" placeholder="a class, subject or teacher"></div>
+        <p class="hint" id="summary"></p>
+        <div class="grid-scroll" id="list"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

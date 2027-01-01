@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- school.html - Days, breaks, rooms, absences and wishes. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Make a school timetable without clashes, or see which rules cannot all be kept. Free, in your browser.">
+  <title>Week and people - Timetable solver</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/common.js" defer></script>
+  <script type="module" src="js/school.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <header class="app-bar"><span class="app-name">Timetable solver</span><span class="breadcrumb">Beta. Your data stays in this browser.</span></header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Start</a></li>
+        <li><a href="lessons.html">Lessons</a></li>
+        <li><a href="school.html" class="active" aria-current="page">Week and people</a></li>
+        <li><a href="timetable.html">Timetable</a></li>
+        <li><a href="help.html">Help and feedback</a></li>
+      </ul>
+    </nav>
+    <main class="content" id="content" tabindex="-1">
+      <section class="card">
+        <h1 class="card-title">The week</h1>
+        <div id="banner" role="status"></div>
+        <p class="card-body">How many periods each day has, and where the breaks are. A double period never crosses a break.</p>
+        <div class="shared-settings" id="days"></div>
+        <fieldset class="spaced"><legend>There is a break after</legend><div class="checkbox-group" id="breaks"></div></fieldset>
+      </section>
+      <section class="card">
+        <h2 class="card-title">When teachers are away</h2>
+        <p class="card-body">Choose a period to switch it between here and away. Choose a day to switch the whole day.</p>
+        <div id="away"></div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Special rooms</h2>
+        <p class="card-body">How many of each there are. The kinds come from the lessons.</p>
+        <div class="shared-settings" id="rooms"></div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Wishes</h2>
+        <p class="card-body">Clashes are never allowed. Wishes are met as far as possible, and matter as much as you say here.</p>
+        <div id="wishes"></div>
+        <fieldset class="spaced"><legend>Demanding subjects</legend><p class="hint">These are kept out of the last period of the day where possible.</p><div class="checkbox-group" id="early"></div></fieldset>
+      </section>
+      <p><a class="btn-primary as-link" href="timetable.html">Go to the timetable</a></p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- help.html - How to use the app, what it cannot do yet, and where to report problems. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Make a school timetable without clashes, or see which rules cannot all be kept. Free, in your browser.">
+  <title>Help and feedback - Timetable solver</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/common.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <header class="app-bar"><span class="app-name">Timetable solver</span><span class="breadcrumb">Beta. Your data stays in this browser.</span></header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Start</a></li>
+        <li><a href="lessons.html">Lessons</a></li>
+        <li><a href="school.html">Week and people</a></li>
+        <li><a href="timetable.html">Timetable</a></li>
+        <li><a href="help.html" class="active" aria-current="page">Help and feedback</a></li>
+      </ul>
+    </nav>
+    <main class="content" id="content" tabindex="-1">
+      <section class="card">
+        <h1 class="card-title">Help</h1>
+        <div class="guide-page"><h3>What is always kept</h3><ul class="plain-list">
+          <li>No class, teacher or room is in two places at once.</li>
+          <li>Teachers teach only when they are here.</li>
+          <li>Lessons get the special room and the double periods they ask for.</li>
+          <li>Pinned lessons stay where they are.</li></ul></div>
+        <div class="guide-page"><h3>What is met as far as possible</h3><ul class="plain-list">
+          <li>Few gaps in a teacher's day.</li>
+          <li>At most five lessons in a row for a teacher.</li>
+          <li>A subject once a day for a class.</li>
+          <li>Demanding subjects not in the last period.</li></ul></div>
+        <div class="guide-page"><h3>When no timetable is found</h3>
+          <p class="prose">"Not possible" means that it is proven, and the rules shown cannot all be kept. Change any one of them and try again. "Not found" means that the search ran out of time, and a timetable may still exist.</p></div>
+        <div class="guide-page"><h3>A change during the year</h3>
+          <p class="prose">Change the lessons or the absences, then choose "Repair with few changes" on the timetable page. Only what must move is moved. Pin the lessons that may not move.</p></div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">What it cannot do yet</h2>
+        <ul class="plain-list">
+          <li>It has been tested with invented schools only. Check the result before you use it.</li>
+          <li>There is no cycle of six or seven days with names such as "Day 1", and no weeks that alternate.</li>
+          <li>It does not know which ordinary classroom a lesson is in, or how far apart rooms are.</li>
+          <li>Two people cannot work on the same school at the same time. Send the saved file instead.</li></ul>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Your data</h2>
+        <p class="prose">The timetable is made on your own computer. The lessons and names are kept in this browser and are not sent anywhere. The pages are not allowed to contact any server after they have loaded. GitHub hosts the pages and, as any host does, records the internet addresses of visitors.</p>
+        <p class="prose">On a shared computer, save your work to a file and then choose "Remove this school from the browser" on the start page.</p>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Tell us what happened</h2>
+        <p class="prose">This is a beta version. Problems and ideas are welcome. Reports are public, so leave out the names of people and of your school. You need a free GitHub account.</p>
+        <div class="actions">
+          <a class="btn-primary as-link" href="https://github.com/Colile1/timetable_solver/issues/new?template=problem.yml" rel="noopener noreferrer">Report a problem</a>
+          <a class="btn-secondary" href="https://github.com/Colile1/timetable_solver/issues/new?template=idea.yml" rel="noopener noreferrer">Suggest an idea</a>
+        </div>
+        <p class="hint">Version <span id="version">0.2.0</span></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

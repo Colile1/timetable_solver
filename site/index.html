@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- index.html - What the app does, and the ways to start. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Make a school timetable without clashes, or see which rules cannot all be kept. Free, in your browser.">
+  <title>Start - Timetable solver</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/common.js" defer></script>
+  <script type="module" src="js/start.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <header class="app-bar"><span class="app-name">Timetable solver</span><span class="breadcrumb">Beta. Your data stays in this browser.</span></header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html" class="active" aria-current="page">Start</a></li>
+        <li><a href="lessons.html">Lessons</a></li>
+        <li><a href="school.html">Week and people</a></li>
+        <li><a href="timetable.html">Timetable</a></li>
+        <li><a href="help.html">Help and feedback</a></li>
+      </ul>
+    </nav>
+    <main class="content" id="content" tabindex="-1">
+      <section class="card">
+        <h1 class="card-title">Make a school timetable without clashes</h1>
+        <p class="prose">List who teaches what. You get a week for every class, teacher and room. If no timetable is possible, you see the few rules that cannot all be kept.</p>
+        <div id="banner" role="status"></div>
+        <div class="actions">
+          <button class="btn-primary" id="sample" type="button">Try the sample school</button>
+          <button class="btn-secondary" id="own" type="button">Start with my own lessons</button>
+          <button class="btn-secondary" id="open" type="button">Open a saved file</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint">Free, with no account. Nothing you enter is sent anywhere.</p>
+      </section>
+      <section class="card" id="current" hidden>
+        <h2 class="card-title">Your school</h2>
+        <div class="field-row"><label for="name">Name of the school</label><input type="text" id="name" maxlength="80"></div>
+        <div class="stat-strip" id="facts"></div>
+        <p class="hint">Saved in this browser only. Clearing the browser's data removes it, so save a file as well.</p>
+        <div class="actions">
+          <a class="btn-secondary" href="timetable.html">Go to the timetable</a>
+          <button class="btn-secondary" id="save" type="button">Save to a file</button>
+          <button class="btn-link" id="clear" type="button">Remove this school from the browser</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">How it works</h2>
+        <ol class="guide-steps">
+          <li><a href="lessons.html">Lessons</a>: paste them from Excel, open a CSV file, or type them in.</li>
+          <li><a href="school.html">Week and people</a>: set the days, breaks, rooms and when teachers are away.</li>
+          <li><a href="timetable.html">Timetable</a>: make it, move lessons, print it or download it.</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

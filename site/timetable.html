@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- timetable.html - Make, check, change, print and download the timetable. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Make a school timetable without clashes, or see which rules cannot all be kept. Free, in your browser.">
+  <title>Timetable - Timetable solver</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/common.js" defer></script>
+  <script type="module" src="js/timetable.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to the content</a>
+  <header class="app-bar"><span class="app-name">Timetable solver</span><span class="breadcrumb">Beta. Your data stays in this browser.</span></header>
+  <div class="shell">
+    <nav class="nav-rail" aria-label="Pages">
+      <ul>
+        <li><a href="index.html">Start</a></li>
+        <li><a href="lessons.html">Lessons</a></li>
+        <li><a href="school.html">Week and people</a></li>
+        <li><a href="timetable.html" class="active" aria-current="page">Timetable</a></li>
+        <li><a href="help.html">Help and feedback</a></li>
+      </ul>
+    </nav>
+    <main class="content" id="content" tabindex="-1">
+      <section class="card">
+        <h1 class="card-title">Timetable</h1>
+        <div id="verdict" role="status"></div>
+        <div id="progress" hidden><label for="bar" id="progress-text">Working</label> <progress id="bar" max="1"></progress></div>
+        <div class="actions">
+          <button class="btn-primary" id="make" type="button">Make the timetable</button>
+          <button class="btn-primary" id="repair" type="button" hidden>Repair with few changes</button>
+          <button class="btn-secondary" id="better" type="button" hidden>Look for a better one</button>
+          <button class="btn-secondary" id="stop" type="button" hidden>Stop</button>
+          <button class="btn-secondary" id="undo" type="button" hidden>Undo the last change</button>
+        </div>
+        <div class="stat-strip" id="facts" hidden></div>
+      </section>
+      <section class="card" id="week-card" hidden>
+        <div class="card-head"><h2 class="card-title" id="week-title">Week</h2></div>
+        <div class="shared-settings">
+          <div class="field-group"><label for="view">Show a</label><select id="view"><option value="class">Class</option><option value="teacher">Teacher</option><option value="room">Special room</option></select></div>
+          <div class="field-group"><label for="name">Name</label><select id="name"></select></div>
+        </div>
+        <div id="chosen" role="status"></div>
+        <div class="grid-scroll" id="week"></div>
+        <div class="actions">
+          <button class="btn-secondary" id="print" type="button">Print this week</button>
+          <button class="btn-secondary" id="print-all" type="button">Print all</button>
+          <button class="btn-secondary" id="csv" type="button">Download as CSV</button>
+          <button class="btn-secondary" id="save" type="button">Save to a file</button>
+        </div>
+      </section>
+      <section class="card" id="load-card" hidden>
+        <h2 class="card-title">Load of each teacher</h2>
+        <p class="card-body">Free periods between lessons are gaps. The longest run is the most lessons without a free period. Choose a heading to sort.</p>
+        <div class="grid-scroll" id="load"></div>
+      </section>
+      <div id="print-area"></div>
+    </main>
+  </div>
+</body>
+</html>
