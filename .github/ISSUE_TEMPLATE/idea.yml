@@ -1,0 +1,17 @@
+name: Suggest an idea
+description: Something your school needs that the app cannot do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Ideas are public. Leave out the names of people and of your school.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do?
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?

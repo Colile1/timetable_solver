@@ -1,0 +1,29 @@
+name: Report a problem
+description: Something went wrong or was unclear
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Reports are public. Leave out the names of people and of your school, and do not attach your saved file.
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size of the school
+      placeholder: 30 classes, 44 teachers, or "the sample school"
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version of the app
+      placeholder: Chrome on Windows, version 0.2.0 (shown under Help and feedback)
