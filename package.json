@@ -1,0 +1,12 @@
+{
+  "name": "timetable-solver",
+  "version": "0.1.0",
+  "description": "Builds school timetables without clashes, and names the rules that conflict when none is possible",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node tools/demo.js"
+  }
+}
